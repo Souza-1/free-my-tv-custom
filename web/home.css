@@ -491,9 +491,19 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #prices .coin .c { position: absolute; right: 0; top: 2px; width: 108px; height: 34px; line-height: 34px; border-radius: 17px; text-align: center; font-size: 21px; font-weight: 600; -webkit-font-feature-settings: 'tnum'; font-feature-settings: 'tnum'; }
 #prices .up { color: #248A3D; background: rgba(36, 138, 61, 0.2); }
 #prices .down { color: #D70015; background: rgba(215, 0, 21, 0.2); }
+#prices.agenda-card .head .agenda-diag { display: inline-block; margin-left: 12px; padding: 2px 10px; border-radius: 12px; font-size: 16px; font-weight: 600; vertical-align: 2px; color: #6E6E73; background: rgba(142, 142, 147, 0.16); -webkit-font-feature-settings: 'tnum'; font-feature-settings: 'tnum'; }
+#prices.agenda-card .head .agenda-diag.ok { color: #248A3D; background: rgba(36, 138, 61, 0.16); }
+#prices.agenda-card .head .agenda-diag.warn { color: #B25000; background: rgba(255, 149, 0, 0.2); }
+#prices.agenda-card .head .agenda-diag.err { color: #D70015; background: rgba(215, 0, 21, 0.16); }
+#prices.agenda-card .coin .n { left: 0; right: 150px; overflow: hidden; text-overflow: ellipsis; }
+#prices.agenda-card .coin .p { right: 0; }
 .night #prices .coin svg { fill: rgba(255, 255, 255, 0.8); }
 .night #prices .up { color: #30D158; background: rgba(48, 209, 88, 0.2); }
 .night #prices .down { color: #FF453A; background: rgba(255, 69, 58, 0.2); }
+.night #prices.agenda-card .head .agenda-diag { color: rgba(255, 255, 255, 0.7); background: rgba(255, 255, 255, 0.14); }
+.night #prices.agenda-card .head .agenda-diag.ok { color: #30D158; background: rgba(48, 209, 88, 0.2); }
+.night #prices.agenda-card .head .agenda-diag.warn { color: #FFD60A; background: rgba(255, 214, 10, 0.2); }
+.night #prices.agenda-card .head .agenda-diag.err { color: #FF453A; background: rgba(255, 69, 58, 0.2); }
 
 /* MARK: - Sheets over the home screen: All Apps, Settings, Shelf, Language, About */
 
@@ -720,6 +730,9 @@ body.rtl { font-family: 'Inter', 'Noto Sans Arabic', 'SamsungOne', 'Segoe UI', T
 .rtl #prices .coin .n { left: auto; right: 50px; }
 .rtl #prices .coin .p { right: auto; left: 128px; }
 .rtl #prices .coin .c { right: auto; left: 0; }
+.rtl #prices.agenda-card .head .agenda-diag { margin-left: 0; margin-right: 12px; }
+.rtl #prices.agenda-card .coin .n { left: 150px; right: 0; }
+.rtl #prices.agenda-card .coin .p { right: auto; left: 0; }
 
 .rtl .box .title .sym { margin-right: 0; margin-left: 14px; }
 .rtl .box .row .value { right: auto; left: 24px; }

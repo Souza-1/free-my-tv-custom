@@ -1,17 +1,17 @@
 /*
- * What the home screen shows, kept in localStorage so it opens with numbers:
- *  - the picks: what's trending this week and recent releases, only from the streaming apps on this TV (TMDB, with
- *    the person's own free key from config.properties), 3 per hour (up to 6 in Home Settings); without a key, and
- *    only once switched on in Home Settings, the week's shows on those apps (TVmaze) instead;
- *  - weather, sunrise and sunset (Open-Meteo, every 30 min) and optional crypto prices (Binance, every 5 min).
- * Settings changed on the TV (Prefs) win over config.properties, as on Android. Built without a city (--generic), the
- * TV's time zone gives the city, and its country the currency and the region (zones.js).
+- What the home screen shows, kept in localStorage so it opens with numbers:
+-  - the picks: what's trending this week and recent releases, only from the streaming apps on this TV (TMDB, with
+-    the person's own free key from config.properties), 3 per hour (up to 6 in Home Settings); without a key, and
+-    only once switched on in Home Settings, the week's shows on those apps (TVmaze) instead;
+-  - weather, sunrise and sunset (Open-Meteo, every 30 min) and optional crypto prices (Binance, every 5 min).
+- Settings changed on the TV (Prefs) win over config.properties, as on Android. Built without a city (--generic), the
+- TV's time zone gives the city, and its country the currency and the region (zones.js).
  */
 var CONFIG = window.CONFIG || {};
 
 /**
- * Weekday and month names for formatDate on TVs without Intl (strings.js), here where translate.py finds them.
- * "months" is the form next to a day ("28 октября"), as the catalogues' patterns use it.
+- Weekday and month names for formatDate on TVs without Intl (strings.js), here where translate.py finds them.
+- "months" is the form next to a day ("28 октября"), as the catalogues' patterns use it.
  */
 I18N.dateNames = function (kind) {
   if (kind === 'months') {
@@ -117,14 +117,14 @@ var Prefs = (function () {
     /** True when the key in use was typed on the TV (Remove takes it back to config.properties'). */
     tmdbKeyOnTV: function () { return v.tmdbKey !== undefined; },
     /** Home Settings > Picks without a key: shows from TVmaze while there's no TMDB key. Off until switched on there:
-     * it's one more service the TV talks to. */
+- it's one more service the TV talks to. */
     keylessPicks: function () { return pick('keylessPicks', false) === true; },
     /** The Watchmode key typed on the TV (Home Settings → Watchmode key), or config.properties' ('' for none). */
     watchmodeKey: function () { return String(pick('watchmodeKey', CONFIG.watchmodeKey || '')).trim(); },
     watchmodeKeyOnTV: function () { return v.watchmodeKey !== undefined; },
     /**
-     * Home Settings > Posters with ratings: 'off', one of RPDB's free styles ('bar', 'blocks', 'rounded', 'boxes') or
-     * 'custom' (a key of one's own). Off until picked, or custom where config.properties has an rpdb_key.
+- Home Settings > Posters with ratings: 'off', one of RPDB's free styles ('bar', 'blocks', 'rounded', 'boxes') or
+- 'custom' (a key of one's own). Off until picked, or custom where config.properties has an rpdb_key.
      */
     rpdbStyle: function () {
       var s = pick('rpdbStyle', CONFIG.rpdbKey ? 'custom' : 'off');
@@ -145,16 +145,16 @@ var Prefs = (function () {
     jellyfinServerOnTV: function () { return v.jellyfinServer !== undefined; },
     openPicks: function () { return pick('openPicks', ['nuvio', 'litefin'].indexOf(CONFIG.openPicksIn) >= 0 ? CONFIG.openPicksIn : 'apps'); },
     /** The input the first top button opens, picked on the TV (Home Settings > Live TV button): 'live' (Live TV),
-     * 'hdmi1'..'hdmi4' or, on Samsung, 'tvplus' (Samsung TV Plus). */
+- 'hdmi1'..'hdmi4' or, on Samsung, 'tvplus' (Samsung TV Plus). */
     boxInput: function () {
       var k = String(pick('boxInput', 'live')).toLowerCase();
       return /^(hdmi[1-4]|tvplus)$/.test(k) ? k : 'live';
     },
     /** The Live TV tile in the drawer's inputs, on until turned off on a TV with no antenna; the first top button
-     * still opens it. Home Settings > Inputs carries the choice over: this says it only until that's used. */
+- still opens it. Home Settings > Inputs carries the choice over: this says it only until that's used. */
     liveInput: function () { return pick('liveInput', true) !== false; },
     /** The drawer's inputs in the person's order (Home Settings > Inputs): the shown ones' keys, an input the TV
-     * no longer lists keeping its place. Null until the editor is used: the TV's own order then. */
+- no longer lists keeping its place. Null until the editor is used: the TV's own order then. */
     inputsOrder: function () { var a = pick('inputsOrder', null); return a instanceof Array ? a : null; },
     /** The inputs hidden in Home Settings > Inputs; until that's used, the Live TV switch above is this list. */
     inputsHidden: function () {
@@ -162,10 +162,10 @@ var Prefs = (function () {
       return a instanceof Array ? a : (this.liveInput() ? [] : ['live']);
     },
     /** Samsung: Home pressed in an app opened from here brings Free My TV back (a build with samsung_home_button, until
-     * turned off on the TV; otherwise Smart Hub's Home). */
+- turned off on the TV; otherwise Smart Hub's Home). */
     homeReturns: function () { return pick('homeReturns', CONFIG.homeButton === true) === true; },
     /** Home Settings > Clock: '24' or '12', or 'auto' for the language's own; config.properties' clock_format until
-     * it's picked on the TV. */
+- it's picked on the TV. */
     clockFormat: function () {
       var c = String(pick('clockFormat', CONFIG.clockFormat));
       return c === '24' || c === '12' ? c : 'auto';
@@ -204,14 +204,8 @@ var Data = (function () {
     x.send();
   }
 
-  /**
-   * Open-Meteo, over plain http where https fails: its certificate chains to Let's Encrypt's ISRG root, which 2015 and
-   * 2016 TVs (Tizen 2.3 and 2.4) don't trust. Only the city's coordinates and the forecast go in the clear. Each call
-   * tries https first, so a newer TV whose request once timed out doesn't stay on http.
-   */
   function getMeteo(path, done) {
     get('https://' + path, {}, function (err, body) {
-      // A certificate the TV doesn't trust ends as a network error: status 0, or onerror.
       if (err && /^(no connection|HTTP 0)$/.test(err.message)) {
         get('http://' + path, {}, done);
         return;
@@ -226,9 +220,6 @@ var Data = (function () {
   // MARK: - Weather
 
   function place() { return Prefs.latitude() + ',' + Prefs.longitude(); }
-  // Both forecasts in one answer, the next 48 hours and today plus 5 days: Home Settings → Forecast switches without
-  // asking again, and offline too. 14 steps of 15 minutes tell the card whether rain comes in the next two hours, even
-  // from a forecast 30 minutes old (where the time zone is off by half an hour, they start up to 45 minutes back).
   var QUERY = '&current=temperature_2m,weather_code,is_day'
       + '&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset,weather_code,uv_index_max'
       + '&minutely_15=precipitation,precipitation_probability&forecast_minutely_15=14'
@@ -236,11 +227,9 @@ var Data = (function () {
   var weather = null, weatherAt = 0, fetchingWeather = false;
   (function () {
     var w = stored('weather');
-    // Fetched with another query (an older version): shown, and fetched again now.
     if (w && w.place === place()) { weather = parseWeather(w.body); weatherAt = w.query === QUERY ? w.at : 0; }
   })();
 
-  /** "2026-10-20T18:31" at the location (Open-Meteo's local time) → epoch ms. */
   function localTime(iso, offsetSeconds) {
     var m = /^(\d+)-(\d+)-(\d+)T(\d+):(\d+)/.exec(iso || '');
     if (!m) return 0;
@@ -256,8 +245,6 @@ var Data = (function () {
       uv: dl.uv_index_max ? dl.uv_index_max[0] : null,
       sunrise: localTime(dl.sunrise[0], off), sunset: localTime(dl.sunset[0], off), hours: [], days: []
     };
-    // The 15-minute steps, [start, rain]: a step counts as rain from a 50% chance or 0.2 mm of it. rainIn reads them at
-    // the moment the card is drawn, not when the forecast came.
     var mr = o.minutely_15;
     if (mr && mr.time) {
       w.steps = [];
@@ -273,26 +260,20 @@ var Data = (function () {
       if (at <= now) continue;
       w.hours.push({at: at, temp: hr.temperature_2m[i], code: hr.weather_code[i], day: !hr.is_day || hr.is_day[i] !== 0});
     }
-    // The next 5 days, from tomorrow (none in a forecast cached before the days). Only days that haven't started at
-    // the city: today, and past days in a forecast cached offline, are left out.
     for (var j = 0; dl.weather_code && j < dl.time.length && w.days.length < 5; j++) {
       if (localTime(dl.time[j] + 'T12:00', off) - 12 * 3600000 <= now) continue;
-      var p = dl.time[j].split('-');   // named by its noon on the TV's clock, right even with the city far away
+      var p = dl.time[j].split('-');
       w.days.push({at: new Date(+p[0], p[1] - 1, +p[2], 12).getTime(), max: dl.temperature_2m_max[j],
         min: dl.temperature_2m_min[j], code: dl.weather_code[j]});
     }
     return w;
   }
 
-  /**
-   * Rain in the next two hours at `now`: the minutes until it starts, 0 while the step we're in has it, -1 if no step up
-   * to two hours from now has any, null when the steps don't reach that far (an older forecast, offline).
-   */
   function rainIn(now) {
     var s = weather && weather.steps, STEP = 15 * 60000, end = now + 2 * 3600000;
     if (!s || !s.length) return null;
     for (var i = 0; i < s.length && s[i][0] < end; i++) {
-      if (s[i][0] + STEP <= now) continue;   // already over
+      if (s[i][0] + STEP <= now) continue;
       if (s[i][1]) return Math.max(0, Math.round((s[i][0] - now) / 60000));
     }
     return s[s.length - 1][0] + STEP >= end ? -1 : null;
@@ -305,7 +286,7 @@ var Data = (function () {
     var at = place();
     getMeteo('api.open-meteo.com/v1/forecast?latitude=' + Prefs.latitude() + '&longitude=' + Prefs.longitude() + QUERY, function (err, body) {
       fetchingWeather = false;
-      if (at !== place()) { refreshWeather(); return; }   // another city was picked meanwhile
+      if (at !== place()) { refreshWeather(); return; }
       if (err) return;
       weather = parseWeather(body);
       weatherAt = Date.now();
@@ -316,10 +297,6 @@ var Data = (function () {
 
   // MARK: - Air quality
 
-  /**
-   * Open-Meteo's air-quality endpoint, apart from the forecast: its numbers change slowly, so it has its own half-hour
-   * cache and its own key, and a TV that can't reach it still shows the weather.
-   */
   var AIR_QUERY = 'current=us_aqi,pm2_5&timezone=auto';
   var air = null, airAt = 0, airTried = 0, fetchingAir = false;
   (function () {
@@ -329,7 +306,6 @@ var Data = (function () {
 
   function refreshAir() {
     var now = Date.now();
-    // Only for the weather card; a host that didn't answer is asked again 5 minutes later, not at every 30-second tick.
     if (!Prefs.weather() || fetchingAir || (now - airAt < 30 * 60000 && now >= airAt) || (now - airTried < 5 * 60000 && now >= airTried)) return;
     airTried = now;
     fetchingAir = true;
@@ -337,7 +313,7 @@ var Data = (function () {
     getMeteo('air-quality-api.open-meteo.com/v1/air-quality?latitude=' + Prefs.latitude() + '&longitude='
         + Prefs.longitude() + '&' + AIR_QUERY, function (err, body) {
       fetchingAir = false;
-      if (at !== place()) { refreshAir(); return; }   // another city was picked meanwhile
+      if (at !== place()) { refreshAir(); return; }
       if (err || !body || !body.current) return;
       air = {aqi: body.current.us_aqi, pm25: body.current.pm2_5, at: Date.now()};
       airAt = air.at;
@@ -346,9 +322,8 @@ var Data = (function () {
     });
   }
 
-  /** Places with this name (Open-Meteo, in the app's language): done(error, [{label, city, lat, lon}]). */
   function findCity(name, done) {
-    var lang = I18N.lang.replace(/-.*/, '');   // Open-Meteo takes the language without the country
+    var lang = I18N.lang.replace(/-.*/, '');
     getMeteo('geocoding-api.open-meteo.com/v1/search?count=10&format=json&language=' + lang + '&name='
         + encodeURIComponent(name.trim()), function (err, body) {
       if (err) { done(err); return; }
@@ -358,7 +333,7 @@ var Data = (function () {
         if (!city || typeof r.latitude !== 'number' || typeof r.longitude !== 'number') continue;
         var label = city, parts = [r.admin1, r.country];
         for (var j = 0; j < parts.length; j++) if (parts[j] && parts[j] !== city) label += ', ' + parts[j];
-        if (seen['#' + label]) continue;   // places with the same name, state and country read the same
+        if (seen['#' + label]) continue;
         seen['#' + label] = true;
         out.push({label: label, city: city, lat: r.latitude.toFixed(4), lon: r.longitude.toFixed(4)});
       }
@@ -366,26 +341,169 @@ var Data = (function () {
     });
   }
 
-  // MARK: - Prices
+  // MARK: - Agenda (Google Calendar bridge on LAN)
+
+  var AGENDA_URL = (window.FMT_AGENDA_URL || (function () {
+    try { return localStorage.getItem('fmt_agenda_url') || ''; } catch (e) { return ''; }
+  })());
+  var agendaData = { updatedAt: 0, todayLabel: '', monthLabel: '', today: [], month: [] };
+  var agendaAt = 0, fetchingAgenda = false, fetchingAgendaAt = 0, agendaLastAttemptAt = 0, agendaStatus = '';
+  var agendaRetryTimer = 0;
+
+  (function loadStoredAgenda() {
+    var cached = stored('agenda');
+    if (cached && cached.body) {
+      agendaData = cached.body;
+      agendaAt = cached.at || 0;
+      agendaStatus = 'cache';
+    }
+  })();
+
+  function agendaUrl() {
+    return window.FMT_AGENDA_URL || (function () {
+      try { return localStorage.getItem('fmt_agenda_url') || ''; } catch (e) { return ''; }
+    })() || AGENDA_URL;
+  }
+
+  function refreshAgenda(force, attempt) {
+    var tryNum = typeof attempt === 'number' ? attempt : 0;
+    var url = agendaUrl();
+    if (!url) {
+      if (agendaStatus !== 'sem URL') { agendaStatus = 'sem URL'; changed(); }
+      return;
+    }
+    var now = Date.now();
+    // Evita lock eterno se algum WebKit antigo nao disparar callback final.
+    if (fetchingAgenda && (now - fetchingAgendaAt < 15000) && now >= fetchingAgendaAt) return;
+    // Debounce de chamadas duplicadas em rajada (reopened + visibilitychange + openDrawer).
+    if (tryNum === 0 && agendaLastAttemptAt > 0 && now >= agendaLastAttemptAt && (now - agendaLastAttemptAt < 1500)) return;
+    if (!force && tryNum === 0 && agendaAt > 0 && now >= agendaAt && (now - agendaAt < 30000)) return;
+    if (agendaRetryTimer) { clearTimeout(agendaRetryTimer); agendaRetryTimer = 0; }
+    fetchingAgenda = true;
+    fetchingAgendaAt = now;
+    agendaLastAttemptAt = now;
+    if (tryNum === 0 && (!agendaStatus || agendaStatus === 'cache' || agendaStatus === 'timeout' || agendaStatus === 'HTTP 0' || agendaStatus === 'network/CORS')) {
+      agendaStatus = 'sync…';
+      changed();
+    } else if (tryNum > 0) {
+      agendaStatus = 'retry…';
+      changed();
+    }
+    var sep = url.indexOf('?') >= 0 ? '&' : '?';
+    var reqUrl = url + sep + '_t=' + now;
+    var x = new XMLHttpRequest();
+    var over = false, fallbackTimer = 0, watchdogTimer = 0, outcome = '';
+    function clearTimers() {
+      if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = 0; }
+      if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = 0; }
+    }
+    function scheduleRetry(reason) {
+      if (tryNum >= 1) return false;
+      if (reason !== 'timeout' && reason !== 'network/CORS' && reason !== 'HTTP 0' && reason !== 'HTTP 503') return false;
+      agendaRetryTimer = setTimeout(function () {
+        agendaRetryTimer = 0;
+        refreshAgenda(true, tryNum + 1);
+      }, 1500);
+      return true;
+    }
+    function finish(statusLabel, parsed, isStalePayload) {
+      if (over) return;
+      over = true;
+      clearTimers();
+      fetchingAgenda = false;
+      fetchingAgendaAt = 0;
+      if (!parsed && scheduleRetry(statusLabel)) {
+        agendaStatus = 'retry…';
+        changed();
+        return;
+      }
+      agendaStatus = statusLabel;
+      if (parsed) {
+        agendaData = {
+          updatedAt: parsed.updatedAt || Date.now(),
+          todayLabel: parsed.todayLabel || '',
+          monthLabel: parsed.monthLabel || '',
+          today: parsed.today instanceof Array ? parsed.today : [],
+          month: parsed.month instanceof Array ? parsed.month : []
+        };
+        if (isStalePayload) {
+          var parsedTs = Date.parse(parsed.updatedAt || '');
+          if (isFinite(parsedTs) && parsedTs > 0) agendaAt = parsedTs;
+        } else {
+          agendaAt = Date.now();
+        }
+        store('agenda', { body: agendaData, at: agendaAt });
+      }
+      changed();
+    }
+    function classifyZero(kind) {
+      if (!outcome) outcome = kind;
+      finish(outcome, null, false);
+    }
+    function readCacheHeader() {
+      try { return String(x.getResponseHeader('X-Agenda-Cache') || '').toLowerCase(); } catch (e) { return ''; }
+    }
+    try {
+      x.open('GET', reqUrl, true);
+      x.timeout = 12000;
+      // Fallback para WebKit antigo que ignora x.timeout.
+      watchdogTimer = setTimeout(function () {
+        if (over) return;
+        outcome = 'timeout';
+        try { x.abort(); } catch (e) {}
+        finish('timeout', null, false);
+      }, 13000);
+      x.onreadystatechange = function () {
+        if (x.readyState !== 4 || over) return;
+        var st = x.status;
+        var text = x.responseText || '';
+        if (st === 200 || (st === 0 && text.replace(/^\s+/, '').charAt(0) === '{')) {
+          var parsed;
+          try { parsed = JSON.parse(text); } catch (e) { finish('parse err', null, false); return; }
+          var cacheHdr = readCacheHeader();
+          var cacheState = String(cacheHdr || parsed.cacheState || 'fresh').toLowerCase();
+          var isStale = cacheState === 'stale';
+          var okLabel = st === 0 ? (isStale ? 'stale 0' : 'HTTP 0 OK') : (isStale ? 'stale 200' : 'HTTP 200');
+          finish(okLabel, parsed, isStale);
+          return;
+        }
+        if (st > 0) {
+          finish('HTTP ' + st, null, false);
+          return;
+        }
+        // st === 0: no WebKit/Chromium readyState 4 chega ANTES de ontimeout/onabort/onerror.
+        // Aguarda um tick para preservar a causa real em vez de mascarar tudo como "HTTP 0".
+        if (!fallbackTimer) {
+          fallbackTimer = setTimeout(function () {
+            classifyZero('HTTP 0');
+          }, 120);
+        }
+      };
+      x.ontimeout = function () { classifyZero('timeout'); };
+      x.onabort = function () { classifyZero('abort'); };
+      x.onerror = function () { classifyZero(x.status ? 'HTTP ' + x.status : 'network/CORS'); };
+      x.send();
+    } catch (e) {
+      finish('network/CORS', null, false);
+    }
+  }
+
+  // MARK: - Prices (kept for compatibility, disabled in refresh/settingsChanged)
 
   var COINS = ['BTC', 'ETH', 'SOL', 'USDT'];
   var CURRENCY = Place.currency;
-  /** A currency Binance lists no pairs in (COP, MXN...): the coins come in USDT and convert with USDT<currency>. */
   var FX = 'USDT' + CURRENCY, inFx = false;
   var QUOTE = CURRENCY === 'USD' ? 'USDT' : CURRENCY;
-  /** Binance refuses the whole request when it has no pairs in the currency (INR...): the prices go in dollars then. */
   function inDollars() {
     store('dollarsFor', CURRENCY);
     CURRENCY = 'USD';
     QUOTE = 'USDT';
-    inFx = false;   // dollars, not USDT converted: no USDT<currency> in the request any more
+    inFx = false;
   }
-  /** No direct pairs: USDT first, dollars only when Binance lists no USDT<currency> pair either. */
   function fromUsdt() {
     inFx = true;
     QUOTE = 'USDT';
   }
-  /** A pair with no trade for a day: Binance halted it and keeps answering with the frozen last price (AUD since 2026-10-06). */
   function halted(list) {
     for (var i = 0; list && i < list.length; i++) if (list[i].closeTime > 0 && Date.now() - list[i].closeTime > 864e5) return true;
     return false;
@@ -398,12 +516,10 @@ var Data = (function () {
   }
   var prices = [NaN, NaN, NaN, NaN], changes = [NaN, NaN, NaN, NaN], pricesAt = 0, fetchingPrices = false;
 
-  /** The dollar card shows the USDT rate when there is one to show (reais, or a currency converted from USDT). */
   function dollarRow() {
     return CURRENCY !== 'USD' && (CURRENCY === 'BRL' || inFx);
   }
 
-  /** Indexes in COINS of the coins that are on (and the dollar where there's a rate for it). */
   function activeCoins() {
     var out = [];
     if (!Prefs.quotes()) return out;
@@ -429,7 +545,7 @@ var Data = (function () {
       }
     }
     if (inFx) {
-      if (!(fx > 0)) return 0;   // no rate in the answer: as for any answer without prices
+      if (!(fx > 0)) return 0;
       for (var c = 0; c < 3; c++) if (got[c]) prices[c] *= fx;
       prices[3] = fx;
       changes[3] = fxOpen > 0 ? (fx - fxOpen) / fxOpen * 100 : NaN;
@@ -450,22 +566,15 @@ var Data = (function () {
     for (var i = 0; i < coins.length; i++) if (!(inFx && coins[i] === 3)) symbols.push('%22' + COINS[coins[i]] + QUOTE + '%22');
     if (inFx) symbols.push('%22' + FX + '%22');
     var path = '/api/v3/ticker/24hr?type=MINI&symbols=%5B' + symbols.join(',') + '%5D';
-    // Binance.com refuses the US (HTTP 451); Binance.US answers the same call in dollars. data-api.binance.vision is
-    // Binance's own address for public market data, with Binance.com's pairs on another domain and certificate chain:
-    // it answers where a network blocks or intercepts api.binance.com (#375). A refusal skips it.
     var hosts = ['https://api.binance.com', 'https://data-api.binance.vision', 'https://api.binance.us'];
     (function next(h, refused) {
       get(hosts[h] + path, {}, function (err, body) {
-        // A pair Binance doesn't list (HTTP 400): direct pairs, then USDT converted, then dollars, and no further: a
-        // 400 in dollars stops here. Binance.US has only dollar pairs: its 400 counts only where Binance.com refuses
-        // the US (HTTP 451), not after a timeout or a 5xx there.
         if (err && err.message === 'HTTP 400' && (inFx || QUOTE !== 'USDT') && (h < 2 || refused)) {
           fetchingPrices = false;
           if (inFx) inDollars(); else fromUsdt();
           refreshPrices();
           return;
         }
-        // Halted: dollars for this run, not saved like the 400's (the market may open again).
         if (!err && !inFx && QUOTE !== 'USDT' && halted(body)) { fetchingPrices = false; CURRENCY = 'USD'; QUOTE = 'USDT'; refreshPrices(); return; }
         if (err || !parsePrices(body)) {
           var refusal = !!err && err.message === 'HTTP 451';
@@ -486,12 +595,10 @@ var Data = (function () {
 
   var KEY = Prefs.tmdbKey();
   var REGION = Place.country;
-  var API = 'https://api.tmdb.org/3';   // TMDB's own mirror of api.themoviedb.org: some ISPs block the other name (#327)
+  var API = 'https://api.tmdb.org/3';
 
-  /** Service name on TMDB (part of it, lowercase) → our key, how to find its app on the TV (id, name), its name. */
   var SERVICES = [
     ['netflix', 'netflix', /^netflix$/, /netflix/i, 'Netflix'],
-    // By name, Prime Video only: "amazon" alone also matched Amazon Alexa, which then opened Prime's picks.
     ['prime video', 'prime', /^amazon$/, /prime video|^amazon( instant)? video$/i, 'Prime Video'],
     ['disney', 'disney', /disney/, /disney/i, 'Disney+'],
     ['hulu', 'hulu', /^hulu/, /hulu/i, 'Hulu'],
@@ -503,13 +610,11 @@ var Data = (function () {
     ['hotstar', 'hotstar', /hotstar/, /hotstar/i, 'JioHotstar'],
     ['crunchyroll', 'crunchyroll', /crunchyroll/, /crunchyroll/i, 'Crunchyroll'],
     ['now tv', 'now', /nowtv|now\.tv/, /^now( tv)?$/i, 'NOW'],
-    // France and where else CANAL+ streams (TMDB: "Canal+", "Canal+ Séries"; "Canal VOD" is its store). LG: canalplus (#480)
     ['canal+', 'canalplus', /mycanal|canal[. _-]*plus/i, /mycanal|canal\s*\+|canal plus/i, 'CANAL+']
   ];
 
-  var installed = [];   // the TV's apps, from TV.apps()
+  var installed = [];
 
-  /** A service whose app is on the TV and that the person hasn't switched off in Home Settings (Picks from). */
   function usable(key) { return !!appFor(key) && !Prefs.serviceOff(key); }
 
   function litefin() {
@@ -520,14 +625,12 @@ var Data = (function () {
 
   function jellyfinPicks() { return !!KEY && Prefs.openPicks() === 'litefin' && !!litefin() && Jellyfin.signedIn(); }
 
-  /** The streaming services whose app is on this TV, as {key, name}, for Home Settings. */
   function services() {
     var out = [];
     for (var s = 0; s < SERVICES.length; s++) if (appFor(SERVICES[s][1])) out.push({key: SERVICES[s][1], name: SERVICES[s][4]});
     return out;
   }
 
-  /** The installed app for a service key, or null. */
   function appFor(key) {
     for (var s = 0; s < SERVICES.length; s++) {
       if (SERVICES[s][1] !== key) continue;
@@ -538,7 +641,6 @@ var Data = (function () {
     return null;
   }
 
-  /** "… Amazon Channel" is sold inside another app; Apple TV is only the streaming service (350; 2 is the store). */
   function service(providerName, providerId) {
     var n = (providerName || '').toLowerCase();
     if (n.indexOf(' channel') >= 0) return null;
@@ -550,23 +652,21 @@ var Data = (function () {
     return null;
   }
 
-  // MARK: - Kids picks (kids_picks): rated L or 10 in Brazil, no horror (27), thriller (53) or crime (80)
+  // MARK: - Kids picks (kids_picks)
 
   var KIDS = CONFIG.kidsPicks === true;
-  var KIDS_RATINGS = {'L': true, 'AL': true, 'LIVRE': true, '10': true};   // AL and Livre are how some list L
+  var KIDS_RATINGS = {'L': true, 'AL': true, 'LIVRE': true, '10': true};
   var KIDS_OUT = [27, 53, 80];
   var RATING_DAYS = 30, RATINGS_KEPT = 600;
-  var ratings = KIDS ? (stored('ratings') || {}) : {};   // "movie:603" → {ok, at}: what TMDB said, for 30 days
+  var ratings = KIDS ? (stored('ratings') || {}) : {};
 
   function badGenre(ids) {
     for (var i = 0; ids && i < ids.length; i++) if (KIDS_OUT.indexOf(ids[i]) >= 0) return true;
     return false;
   }
 
-  /** What TMDB adds to a title's details for its ratings. */
   function ratingsPart(kind) { return kind === 'movie' ? 'release_dates' : 'content_ratings'; }
 
-  /** Every Brazilian rating TMDB has for it is L or 10, and it has one at least. */
   function brAllowed(o, kind) {
     var list = kind === 'movie' ? o.release_dates && o.release_dates.results : o.content_ratings && o.content_ratings.results;
     var found = false;
@@ -583,7 +683,6 @@ var Data = (function () {
     return found;
   }
 
-  /** Checks a title's details (with its ratings appended) and remembers the answer. */
   function noteKids(p, o) {
     var genres = (o.genre_ids || []).slice();
     for (var i = 0; o.genres && i < o.genres.length; i++) genres.push(o.genres[i].id);
@@ -598,10 +697,8 @@ var Data = (function () {
     return ok;
   }
 
-  /** Checked and allowed (what isn't checked yet doesn't show). */
   function kidsOk(p) { var c = ratings[keyOf(p)]; return !!(c && c.ok); }
 
-  /** done(allowed): from what's remembered, else one request to TMDB. A failed one leaves it out, to ask again later. */
   function kidsCheck(p, done) {
     var c = ratings[keyOf(p)], t = Date.now();
     if (c && t >= c.at && t - c.at < RATING_DAYS * 86400000) { done(c.ok); return; }
@@ -610,7 +707,6 @@ var Data = (function () {
     });
   }
 
-  /** Only what passes, asked one after the other (the TV's network is shared with what's playing). */
   function kidsOnly(list, done) {
     if (!KIDS) { done(list); return; }
     var out = [];
@@ -619,21 +715,16 @@ var Data = (function () {
 
   function tmdb(path, done, key) {
     key = key || KEY;
-    var bearer = key.indexOf('eyJ') === 0;   // read access token (v4) or API key (v3)
+    var bearer = key.indexOf('eyJ') === 0;
     var url = API + path + (bearer ? '' : (path.indexOf('?') >= 0 ? '&' : '?') + 'api_key=' + encodeURIComponent(key));
     get(url, bearer ? {Authorization: 'Bearer ' + key, Accept: 'application/json'} : {Accept: 'application/json'}, done);
   }
 
-  // MARK: - Watchmode: the title's own page in its app (watchmode_key), as on Android (Recs.findLink)
+  // MARK: - Watchmode
 
   var WATCHMODE = 'https://api.watchmode.com/v1', wmRefused = false, wmRetryAt = 0;
-  var WM_KEPT = 400;   // links remembered (about 60 KB of the storage the settings and the picks share), the newest ones
+  var WM_KEPT = 400;
 
-  /**
-   * The pick's page in its app: done(web address or ''), within 4 s. Looked up when a pick is opened, not as it's shown:
-   * the web app has no background job, and this keeps the free plan's 2,500 requests a month for what's watched (2
-   * requests a title, then remembered, '' too). Without a key, after a refused key or a failed lookup (10 min), ''.
-   */
   function titleLink(p, done) {
     var key = Prefs.watchmodeKey();
     if (!key || wmRefused || !p || !p.app || !(p.id > 0) || Date.now() < wmRetryAt) { done(''); return; }
@@ -641,18 +732,18 @@ var Data = (function () {
     if (typeof links[id] === 'string') { done(links[id]); return; }
     var answered = false;
     function answer(link) { if (!answered) { answered = true; done(link); } }
-    setTimeout(function () { answer(''); }, 4000);   // a slow answer opens the app at home; what comes later is kept
+    setTimeout(function () { answer(''); }, 4000);
     function keep(link) {
       links = stored('wm') || {};
       links[id] = link;
-      var ids = Object.keys(links);   // in the order they were looked up: the oldest go
+      var ids = Object.keys(links);
       for (var d = 0; d < ids.length - WM_KEPT; d++) delete links[ids[d]];
       store('wm', links);
       answer(link);
     }
     function failed(e) {
-      if (e && /rejected/.test(e.message)) wmRefused = true;   // get() calls any 401 "rejected the key"
-      else wmRetryAt = Date.now() + 10 * 60000;   // quota or network: not again right away
+      if (e && /rejected/.test(e.message)) wmRefused = true;
+      else wmRetryAt = Date.now() + 10 * 60000;
       answer('');
     }
     var k = '&apiKey=' + encodeURIComponent(key);
@@ -667,17 +758,13 @@ var Data = (function () {
     });
   }
 
-  /** The subscription's https page among Watchmode's sources for the service with this key ("netflix"), or ''. */
   function sourceLink(sources, app) {
     var want = '';
     for (var s = 0; s < SERVICES.length; s++) if (SERVICES[s][1] === app) want = SERVICES[s][0].replace(/ /g, '');
     if (!want) return '';
     for (var i = 0; i < sources.length; i++) {
       var words = String(sources[i].name || '').toLowerCase(), name = words.replace(/ /g, '');
-      // Not a channel sold inside another app ("AppleTV+ Amazon Channel", "Paramount+ (Via Amazon Prime)"): that page
-      // opens Amazon's or Apple's app, not the one the pick is for.
       var resold = name.indexOf('channel') >= 0 || name.indexOf('(via') >= 0;
-      // Max as a word, as for TMDB's providers: Watchmode calls it "HBO Max" again, and Cinemax isn't it.
       var same = !resold && (want === 'max' ? /\bmax\b/.test(words) : name.indexOf(want) >= 0);
       var url = String(sources[i].web_url || '');
       if (same && sources[i].type === 'sub' && url.indexOf('https://') === 0) return url;
@@ -685,43 +772,33 @@ var Data = (function () {
     return '';
   }
 
-  /**
-   * A Watchmode key typed on the TV, checked with Watchmode's /status/ (as on Android) before it's kept: done(error),
-   * with error.rejected when Watchmode said no. The key is in the address, so the error never carries it.
-   */
   function checkWatchmodeKey(key, done) {
     get(WATCHMODE + '/status/?apiKey=' + encodeURIComponent(key), {}, function (err) {
-      if (err && /rejected/.test(err.message)) err.rejected = true;   // get() calls any 401 "rejected the key"
+      if (err && /rejected/.test(err.message)) err.rejected = true;
       done(err || null);
     });
   }
 
-  // MARK: - RPDB (ratingposterdb.com): the picks' posters with their IMDb, Metacritic and Rotten Tomatoes scores
+  // MARK: - RPDB
 
   var RPDB = 'https://api.ratingposterdb.com/';
-  // RPDB's free keys (Tier 0, poster-default only), the same for everyone, one per style of the scores' strip.
   var RPDB_FREE = {bar: 't0-free-rpdb', blocks: 't0-free-rpdb-blocks', rounded: 't0-free-rpdb-rounded-blocks', boxes: 't0-free-rpdb-boxes'};
 
-  /** The key the posters use now: a free style's, the custom one, or '' (off: RPDB is never asked). */
   function rpdbKey() {
     var style = Prefs.rpdbStyle();
     return style === 'custom' ? Prefs.rpdbKey() : RPDB_FREE[style] || '';
   }
 
-  // RPDB addresses that didn't load, and when: TMDB's poster for the next hour (the picks have changed by then).
   var rpdbFailed = {}, rpdbFailures = 0;
 
-  /** RPDB's poster for a pick, by the TMDB id it already has; '' when off, or while that address is failing. */
   function rpdbPoster(p) {
     var key = rpdbKey();
     if (!key || !(p.id > 0) || (p.kind !== 'movie' && p.kind !== 'tv')) return '';
-    // fallback=true: the plain poster for a title RPDB has no scores for yet, where it would answer with an error.
     var address = RPDB + encodeURIComponent(key) + '/tmdb/poster-default/' + (p.kind === 'tv' ? 'series-' : 'movie-') + p.id + '.jpg?fallback=true';
     var since = Date.now() - rpdbFailed[address];
     return since >= 0 && since < 3600000 ? '' : address;
   }
 
-  /** An RPDB key typed on the TV, checked with RPDB's /isValid before it's kept (403 for a key it doesn't know). */
   function checkRpdbKey(key, done) {
     get(RPDB + encodeURIComponent(key) + '/isValid', {}, function (err, r) {
       if (err && /403|rejected/.test(err.message)) err.rejected = true;
@@ -729,7 +806,6 @@ var Data = (function () {
     });
   }
 
-  /** Asks TMDB whether a key works before it's saved: done(error), with error.rejected when TMDB said no. */
   function checkKey(key, done) {
     tmdb('/configuration', function (err) {
       if (err && /rejected/.test(err.message)) err.rejected = true;
@@ -754,7 +830,6 @@ var Data = (function () {
   }
 
   function sourceStamp() {
-    // Trakt's part only when signed in: without it the stamp is what it was, so an update fetches nothing again.
     var s = KEY.length + ':' + KEY.slice(-6) + ':' + REGION + (Prefs.hideAnimation() ? ':no-animation' : '') + (KIDS ? ':kids' : '')
         + (Trakt.stamp() ? ':' + Trakt.stamp() : '') + (jellyfinPicks() ? ':' + Jellyfin.stamp() : '');
     for (var i = 0; i < SERVICES.length; i++) s += usable(SERVICES[i][1]) ? '1' : '0';
@@ -767,25 +842,17 @@ var Data = (function () {
     return (cut > 0 ? t.slice(0, cut) : t).replace(/^\s+|\s+$/g, '');
   }
 
-  /** Signed in to Jellyfin, but its first list didn't come: the picks from before stay until it does. */
   function serverFailed() {
     if (!failedAt || failedFor !== sourceStamp()) return false;
     for (var i = 0; i < picks.length; i++) if (picks[i].source === 'jellyfin') return false;
     return true;
   }
 
-  /**
-   * This hour's picks (Prefs.cards()): movies ("movie"), shows ("tv") or both (null). Signed in to Trakt, as on Android
-   * (Recs.now): what they're in the middle of first (as Trakt orders it), up to 2 in 5 cards, then their watchlist and
-   * Trakt's recommendations, up to 3 in 5 with those, then TMDB's; Trakt's fill the rest when TMDB's run short. A new
-   * set each hour, never two from the same franchise.
-   */
   function now(kind) {
     var progress = [], liked = [], list = [], keyless = !KEY, server = jellyfinPicks() && !serverFailed();
     if (keyless && (KIDS || !Prefs.keylessPicks())) return list;
     for (var i = 0; i < picks.length; i++) {
       var p = picks[i];
-      // The other source's list (a key typed or removed a moment ago) isn't shown while this one's is on its way.
       if ((p.source === 'tvmaze') !== keyless) continue;
       if ((p.source === 'jellyfin') !== server) continue;
       if (KIDS && !kidsOk(p)) continue;
@@ -808,11 +875,10 @@ var Data = (function () {
     return out;
   }
 
-  /** TMDB's language, as on Android: Latin American Spanish unless the TV is in Spain, and Germany's German. */
   function lang() {
     if (I18N.lang === 'es') return /-ES\b/i.test(navigator.language || '') ? 'es-ES' : 'es-MX';
-    if (I18N.lang === 'de') return 'de-DE';   // TMDB's de-AT and de-CH have few translations of their own
-    return I18N.locale().replace(/-u-.*$/, '');   // language-COUNTRY, as TMDB takes it: not Arabic's calendar and digits
+    if (I18N.lang === 'de') return 'de-DE';
+    return I18N.locale().replace(/-u-.*$/, '');
   }
 
   function day(offset) {
@@ -821,7 +887,6 @@ var Data = (function () {
     return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate());
   }
 
-  /** TMDB's genres that it leaves in English in some languages. */
   function genre(name) {
     switch (name) {
       case 'Action & Adventure': return tr('genre|Action & Adventure');
@@ -835,7 +900,6 @@ var Data = (function () {
     }
   }
 
-  /** The best backdrop: no text over it, the largest, then the best rated. */
   function bestBackdrop(images) {
     var list = images && images.backdrops, best = null, score = -1;
     for (var i = 0; list && i < list.length; i++) {
@@ -847,7 +911,6 @@ var Data = (function () {
     return best;
   }
 
-  /** Genre, runtime or seasons, and the service it's on among the TV's apps. */
   function details(p, done) {
     tmdb('/' + p.kind + '/' + p.id + '?language=' + lang() + '&append_to_response=watch/providers,images'
         + (KIDS ? ',' + ratingsPart(p.kind) : '') + '&include_image_language=null,' + I18N.base + ',en', function (err, o) {
@@ -879,7 +942,7 @@ var Data = (function () {
         }
         if (p.service && p.app) parts.push(I18N.name(p.service));
       }
-      if (p.tag) parts.unshift(p.tag);   // Trakt's ("Up next: S2 E5", "On your watchlist"), first, as on Android
+      if (p.tag) parts.unshift(p.tag);
       p.meta = parts.join(' · ');
       title(p, o, function () {
         p.detailed = true;
@@ -888,10 +951,6 @@ var Data = (function () {
     });
   }
 
-  /**
-   * Without a title in the TV's language TMDB answers with the original one, so a Korean series on a German TV reads
-   * "닥터X: 하얀 마피아의 시대". Then the English title, when TMDB has one (one more request, only for those).
-   */
   function title(p, o, done) {
     var field = p.kind === 'movie' ? 'title' : 'name', own = o[field] || p.title;
     p.title = own;
@@ -903,7 +962,6 @@ var Data = (function () {
     });
   }
 
-  /** TMDB's Animation genre (movies and shows: cartoons and anime), left out with Cartoons and anime off. */
   var ANIMATION = 16;
 
   function animated(o) {
@@ -937,7 +995,6 @@ var Data = (function () {
     }
   }
 
-  /** Runs fn on each item one after the other (the TV's network is shared with what's playing). */
   function each(items, fn, done) {
     var i = 0;
     (function next() {
@@ -946,15 +1003,8 @@ var Data = (function () {
     })();
   }
 
-  // Trakt's titles in the list: about what a tab shows of them (now(): up to 2 in 5 in progress, 3 in 5 liked).
   var TRAKT_MAX = 6;
 
-  /**
-   * Signed in to Trakt: its lists, then its titles as picks with their details, kept only when on one of the TV's apps
-   * (each costs a TMDB request, so once there are enough the rest aren't looked up), as on Android (Recs.fetch).
-   * done(watched, ours): what was watched (left out of TMDB's) and Trakt's picks in order. Trakt failing leaves the
-   * picks as they'd be without it.
-   */
   function traktPicks(done) {
     if (!Trakt.signedIn()) { done({}, []); return; }
     Trakt.lists(function (err, L) {
@@ -973,9 +1023,6 @@ var Data = (function () {
       more(L.watchlistShows, tr('On your watchlist'), ls);
       more(L.recommendedMovies, tr('Recommended on Trakt'), rm);
       more(L.recommendedShows, tr('Recommended on Trakt'), rs);
-      // Up to `few` in progress of each kind; the watchlist and the recommendations then share, per kind, half of what
-      // the titles in progress leave of TRAKT_MAX (Recs.now's `each`). The progress ones come first in `todo`, so their
-      // count is final by then.
       function full(t) {
         var kind = t.key.split(':')[0];
         if (t.mine === 'progress') return got[kind] >= few;
@@ -1090,7 +1137,6 @@ var Data = (function () {
   }
 
   function fetchTmdb(watched, ours, done) {
-    // Both lists: TMDB's movie list for a region can come back empty while its TV list is full (GB, Dec 2026; #596).
     tmdb('/watch/providers/movie?language=' + lang() + '&watch_region=' + REGION, function (err, res) {
       tmdb('/watch/providers/tv?language=' + lang() + '&watch_region=' + REGION, function (err2, res2) {
         if (err && err2) { done(err); return; }
@@ -1109,17 +1155,14 @@ var Data = (function () {
     var common = '&language=' + lang() + '&watch_region=' + REGION + '&with_watch_monetization_types=flatrate&include_adult=false'
         + '&sort_by=popularity.desc&with_watch_providers=' + encodeURIComponent(ids.join('|'))
         + (Prefs.hideAnimation() || KIDS ? '&without_genres=' + (Prefs.hideAnimation() ? [ANIMATION] : []).concat(KIDS ? KIDS_OUT : []).join(',') : '');
-    // TMDB filters movies by rating itself (up to 10 is L or 10; one value only, it takes no list); shows only here,
-    // with kidsOnly, which checks the movies again: a title can carry a second, higher rating.
     var kidsMovies = KIDS ? '&certification_country=BR&certification.lte=10' : '';
     var hot = {movie: [], tv: []}, fresh = {movie: [], tv: []};
     each(['movie', 'tv'], function (kind, next) {
       tmdb('/trending/' + kind + '/week?language=' + lang(), function (e, r) {
         var candidates = [];
         for (var j = 0; !e && j < r.results.length && j < 16; j++) addPick(candidates, r.results[j], kind);
-        // Trending is only kept when it's on one of the TV's apps: the details say where (and, for kids, its rating).
         each(candidates, function (p, n) {
-          if (watched[keyOf(p)]) { n(); return; }   // seen already (Trakt)
+          if (watched[keyOf(p)]) { n(); return; }
           details(p, function (de) { if (!de && p.app && (!KIDS || kidsOk(p))) hot[kind].push(p); n(); });
         }, next);
       });
@@ -1145,16 +1188,10 @@ var Data = (function () {
   }
 
   // MARK: - Picks without a key (TVmaze)
-  //
-  // TVmaze (tvmaze.com, data CC BY-SA 4.0) needs no account or key. Without a TMDB key, and only once switched on in
-  // Home Settings (Prefs.keylessPicks), the picks are the most popular shows with new episodes in the last week on the
-  // TV's streaming apps, with TVmaze's own wide background art. Shows only: TVmaze has no movies. Its titles and genres
-  // are in English, and it doesn't say which country's catalogue has a show of a worldwide service.
 
   var MAZE = 'https://api.tvmaze.com';
   var SKIP_TYPES = ['News', 'Talk Show', 'Sports', 'Variety', 'Game Show', 'Award Show', 'Panel Show'];
 
-  /** TVmaze's streaming channels by their whole name ("VRT MAX" isn't Max, "9Now" isn't NOW) → our service key. */
   var MAZE_CHANNELS = {
     'netflix': 'netflix', 'prime video': 'prime', 'amazon prime video': 'prime', 'disney+': 'disney', 'hulu': 'hulu',
     'paramount+': 'paramount', 'peacock': 'peacock', 'globoplay': 'globoplay', 'hbo max': 'max', 'max': 'max',
@@ -1162,7 +1199,6 @@ var Data = (function () {
     'crunchyroll': 'crunchyroll', 'now': 'now'
   };
 
-  /** TVmaze's channel name (Netflix, Disney+, Apple TV, HBO Max…) → one of our services, or null. */
   function mazeService(name) {
     var n = String(name || '').toLowerCase();
     if (!MAZE_CHANNELS.hasOwnProperty(n)) return null;
@@ -1170,23 +1206,14 @@ var Data = (function () {
     return null;
   }
 
-  /** A picture's address from TVmaze's answer, or '' unless it's on TVmaze's own image host, over https: it goes into
-   * the page's CSS as it is. */
   function mazeImage(url) {
     return typeof url === 'string' && /^https:\/\/static\.tvmaze\.com\/[\w\/.\-]+$/.test(url) ? url : '';
   }
 
-  /**
-   * The background for a card and the screensaver. TVmaze keeps each one only as it was uploaded, many at 4K and
-   * beyond (a 5220 × 2980 one is 62 MB once decoded): the widest from 1280 to 1920; else the narrowest above that, up
-   * to 3840, but not on a TV with little memory (small); else the widest from 1000. '' when a show has none of those.
-   */
   function mazeBackground(imgs, small) {
     var best = '', top = 0;
     for (var i = 0; imgs && i < imgs.length; i++) {
       var im = imgs[i] || {}, r = im.resolutions && im.resolutions.original, w = r ? r.width : 0;
-      // TVmaze is edited by its users: an entry without its original mustn't throw out of the answer (the refresh
-      // would never end, and the picks, a key's too, would wait for a restart).
       if (im.type !== 'background' || !r || !mazeImage(r.url)) continue;
       var score = !(w >= 1000) || w > 3840 ? 0 : w < 1280 ? 10000 + w : w <= 1920 ? 30000 + w : small ? 0 : 20000 - w;
       if (score > top) { top = score; best = r.url; }
@@ -1196,8 +1223,6 @@ var Data = (function () {
 
   function fetchMaze(done) {
     var shows = {}, list = [], asks = [], failed = null;
-    // Each day twice: the country's own streaming channels (Hulu, Peacock, Globoplay…), then the worldwide ones
-    // (Netflix, Disney+, Apple TV…), which an empty country asks for. No country at all would be every country's.
     for (var d = 0; d < 7; d++) { asks.push(day(-d) + '&country=' + REGION); asks.push(day(-d) + '&country='); }
     each(asks, function (date, next) {
       get(MAZE + '/schedule/web?date=' + date, {}, function (err, eps) {
@@ -1207,7 +1232,7 @@ var Data = (function () {
           if (!sh || !sh.id || !sh.name || shows[sh.id]) continue;
           var sv = mazeService(sh.webChannel && sh.webChannel.name);
           if (!sv || !usable(sv[1])) continue;
-          if (SKIP_TYPES.indexOf(sh.type) >= 0) continue;   // news, talk, sports…: not what "picks" are for
+          if (SKIP_TYPES.indexOf(sh.type) >= 0) continue;
           if (Prefs.hideAnimation() && (sh.type === 'Animation' || (sh.genres || []).indexOf('Anime') >= 0)) continue;
           shows[sh.id] = true;
           list.push({sh: sh, sv: sv});
@@ -1222,10 +1247,8 @@ var Data = (function () {
           var back = err ? '' : mazeBackground(imgs, TV.lite);
           if (back) {
             var meta = [tr('Series')];
-            // TVmaze's genres are English words: only where the screen is in English.
             if (I18N.lang === 'en' && c.sh.genres && c.sh.genres.length) meta.push(String(c.sh.genres[0]));
             meta.push(I18N.name(c.sv[4]));
-            // source: not a TMDB title, so no TMDB-id links (Nuvio, Watchmode): it opens its streaming app
             out.push({id: 'maze' + c.sh.id, source: 'tvmaze', kind: 'tv', title: String(c.sh.name), backdrop: back,
               poster: mazeImage(c.sh.image && c.sh.image.medium), meta: meta.join(' · '), app: c.sv[1], service: c.sv[4],
               detailed: true});
@@ -1240,10 +1263,8 @@ var Data = (function () {
     });
   }
 
-  /** Fetches the list when stale (6 h, a new period of the day, language, key or apps), then this hour's details. */
   var TRAKT_EVERY = 10 * 60000;
   function refreshRecs() {
-    // kids_picks: TVmaze has no ratings to check, so without a TMDB key there are no picks (and TVmaze isn't asked).
     if ((!KEY && (KIDS || !Prefs.keylessPicks())) || fetchingRecs || !installed.length) return;
     var t = Date.now(), p = hourPeriod(new Date()), st = sourceStamp();
     if (st === failedFor && failedAt && t - failedAt < 10 * 60000 && t >= failedAt) return;
@@ -1265,8 +1286,6 @@ var Data = (function () {
     if (stale) {
       (KEY ? fetchList : fetchMaze)(function (err) {
         if (err) { finish(err); return; }
-        // Only a list that came takes the new stamp: after a failed fetch the old one is asked again in 10 minutes,
-        // not in 6 hours (with kids_picks nothing of the old list shows until then).
         stamp = st;
         listAt = Date.now();
         period = p;
@@ -1290,8 +1309,6 @@ var Data = (function () {
     });
   }
 
-  // Signed in to Trakt: every 10 minutes one small request (last_activities) says whether the account changed
-  // (marked watched, added to the watchlist); then the list comes again. Not for TVmaze's picks: Trakt's need a key.
   function checkTrakt(t) {
     if (!KEY || !Trakt.signedIn() || (t - traktCheckedAt <= TRAKT_EVERY && t >= traktCheckedAt)) return;
     traktCheckedAt = t;
@@ -1300,7 +1317,6 @@ var Data = (function () {
     });
   }
 
-  /** This hour's picks for the three tabs, without repeats (the screensaver shows them too). */
   function all() {
     var out = [], seen = {}, kinds = [null, 'movie', 'tv'];
     for (var k = 0; k < kinds.length; k++) {
@@ -1313,8 +1329,6 @@ var Data = (function () {
   // MARK: - Formatting
 
   function fmt(v, digits) {
-    // Old WebKit (Tizen 2) has no Intl: toLocaleString ignores its options and prints every digit, without failing.
-    // English separators there; a per-language table if someone asks.
     if (typeof Intl === 'undefined') return I18N.digits(v.toFixed(digits).replace(/\B(?=(\d{3})+(?!\d))/g, ','));
     try { return v.toLocaleString(I18N.locale(), {minimumFractionDigits: digits, maximumFractionDigits: digits}); } catch (e) { return I18N.digits(v.toFixed(digits)); }
   }
@@ -1331,62 +1345,47 @@ var Data = (function () {
     titleLink: titleLink,
     usable: usable,
     services: services,
-    refresh: function () { refreshWeather(); refreshAir(); refreshPrices(); refreshRecs(); },
-    /** Signed in or out of Trakt (or a code to show): the picks come again with it, or without. */
+    refresh: function () { refreshWeather(); refreshAir(); refreshAgenda(false); refreshRecs(); },
     traktChanged: function () { refreshRecs(); changed(); },
     jellyfinChanged: function () { refreshRecs(); changed(); },
     litefin: litefin,
-    settingsChanged: function () { pricesAt = 0; refreshPrices(); changed(); },
+    settingsChanged: function () { agendaAt = 0; refreshAgenda(true); changed(); },
     findCity: findCity,
-    /** Another city picked: its weather now (none shown until it comes). */
     cityChanged: function () { weather = null; weatherAt = 0; air = null; airAt = 0; airTried = 0; refreshWeather(); refreshAir(); changed(); },
     get weather() { return weather; },
     get air() { return air; },
     rainIn: rainIn,
     get weatherAt() { return weatherAt; },
+    get agenda() { return agendaData; },
+    get agendaAt() { return agendaAt; },
+    get agendaStatus() { return agendaStatus; },
+    refreshAgenda: refreshAgenda,
     prices: prices,
     changes: changes,
     get pricesAt() { return pricesAt; },
     activeCoins: activeCoins,
     dollarRow: dollarRow,
     hasKey: function () { return !!KEY; },
-    /** kids_picks: only titles TMDB rates for children, so no TVmaze picks (they have no rating). */
     kidsPicks: KIDS,
-    /** Without a key: TVmaze's picks are on (Home Settings > Picks without a key) and have come. Shows only, so no tabs. */
     showsOnly: function () { return !KEY && now(null).length > 0; },
     checkKey: checkKey,
     checkWatchmodeKey: checkWatchmodeKey,
     checkRpdbKey: checkRpdbKey,
-    /** Whether a poster's address is RPDB's (its scores' strip is along the bottom: the card keeps it in view). */
     rated: function (address) { return !!address && address.indexOf(RPDB) === 0; },
-    /**
-     * RPDB's poster didn't load (a title it doesn't have, a key it refuses, RPDB out of reach): Data.poster gives
-     * TMDB's for the next hour, so the card isn't left empty.
-     */
     posterFailed: function (address) {
       if (++rpdbFailures > 200) { rpdbFailed = {}; rpdbFailures = 1; }
       rpdbFailed[address] = Date.now();
     },
-    /** Posters with ratings changed on the TV (a style, or a key typed or removed): the cards are drawn again. */
     rpdbChanged: function () { rpdbFailed = {}; rpdbFailures = 0; changed(); },
-    /** A Watchmode key typed (or removed) on the TV: lookups start again with it (a refused key no longer stops them). */
     watchmodeKeyChanged: function () { wmRefused = false; wmRetryAt = 0; },
-    /** A key typed (or removed) on the TV, or the picks without one switched: the picks come again, or go. */
     keyChanged: function () { KEY = Prefs.tmdbKey(); recsError = ''; failedAt = 0; refreshRecs(); changed(); },
     recsError: function () { return recsError; },
     picks: now,
     showcase: all,
-    /** TMDB's pictures are paths, at the size asked for; TVmaze's are whole addresses, kept only at one size. */
     image: function (path, size) { return !path ? '' : path.charAt(0) === '/' ? 'https://image.tmdb.org/t/p/' + (size || 'w1280') + path : mazeImage(path); },
-    /**
-     * A pick's poster: with Posters with ratings on, RPDB's, the same poster with its scores in a strip along its bottom,
-     * asked by the TMDB id it already has; else its own (TMDB's, or TVmaze's for those picks; '' without one).
-     */
     poster: function (p, size) {
       return rpdbPoster(p) || (p.poster ? Data.image(p.poster, size || 'w342') : '');
     },
-
-    /** Night at the location: from sunset to sunrise (the last forecast; without one, 6:00 and 18:00). */
     isNight: function (at) {
       var theme = Prefs.theme();
       if (theme === 'dark') return true;
@@ -1400,7 +1399,6 @@ var Data = (function () {
       var rise = hm(weather && weather.sunrise, 360), set = hm(weather && weather.sunset, 1080);
       return mins < rise || mins >= set;
     },
-
     compact: function (v) {
       if (isNaN(v)) return '—';
       if (v >= 1000000) return fmt(v / 1000000, 2) + 'M';
@@ -1421,16 +1419,12 @@ var Data = (function () {
       var f = unit === 'F' || (unit === 'auto' && Place.fahrenheit);
       return I18N.digits(Math.round(f ? v * 9 / 5 + 32 : v)) + '°';
     },
-    /** "3 PM", "15:00", "15 Uhr": the hourly forecast. */
     hour: function (at) { return formatDate('format|h a', at); },
-    /** "Seg", "Mon", "Lun", "Mo", "Пн": the short day of the week, capitalized and without the abbreviation's dot. */
     weekday: function (at) {
       var s = formatDate('format|EEE', at).replace(/\.$/, '');
       return s.charAt(0).toUpperCase() + s.substring(1);
     },
-    /** "5:21 AM", "05:21": the clock, sunrise and sunset. */
     time: function (at) { return formatDate('format|h:mm a', at); },
-    /** "12 min ago" when the data is old (no internet), or empty. */
     staleness: function (at, every) {
       if (!at) return '';
       var age = Date.now() - at;

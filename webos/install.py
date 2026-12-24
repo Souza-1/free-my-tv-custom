@@ -167,6 +167,30 @@ def luna(ip, key, uri, payload, replies=1, wait=20):
     return out
 
 
+def ipk_is_stale():
+    """True when FreeMyTV-webos.ipk is missing or older than the web/webos/config sources."""
+    if not os.path.exists(IPK):
+        return True
+    ipk_mtime = os.path.getmtime(IPK)
+    watch = [
+        os.path.join(ROOT, 'config.properties'),
+        os.path.join(ROOT, 'tools', 'webapp.py'),
+        os.path.join(ROOT, 'webos', 'appinfo.json'),
+        os.path.join(ROOT, 'webos', 'build.py'),
+        os.path.join(ROOT, 'webos', 'icon.png'),
+        os.path.join(ROOT, 'webos', 'largeIcon.png'),
+        os.path.join(ROOT, 'webos', 'service', 'service.js'),
+    ]
+    for folder in (os.path.join(ROOT, 'web'),):
+        for root, _, files in os.walk(folder):
+            for name in files:
+                watch.append(os.path.join(root, name))
+    for path in watch:
+        if os.path.exists(path) and os.path.getmtime(path) > ipk_mtime:
+            return True
+    return False
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     if not args or not re.match(r'^\d{1,3}(\.\d{1,3}){3}$', args[0]):
@@ -181,7 +205,8 @@ def main():
         print('Removed.' if '"returnValue":true' in out else 'The TV said: ' + out.strip())
         return
 
-    if not os.path.exists(IPK):
+    if '--build' in sys.argv or ('--no-build' not in sys.argv and ipk_is_stale()):
+        print('Building %s from current sources ...' % os.path.basename(IPK))
         subprocess.run([sys.executable, os.path.join(ROOT, 'webos', 'build.py')], check=True)
     with open(IPK, 'rb') as f:
         package = f.read()
