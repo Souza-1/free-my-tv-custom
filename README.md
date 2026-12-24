@@ -1,3 +1,31 @@
+# Free My TV - Custom LG webOS Build (feat/custom-webos-ui)
+
+Custom fork of [simbasjungles/free-my-tv](https://github.com/simbasjungles/free-my-tv) tailored for **LG webOS** with a local Python iCal bridge (`tools/agenda_bridge.py`) to display Google Calendar events on the home screen over the local network.
+
+---
+
+## Customizations Overview
+
+* **`tools/agenda_bridge.py`**: Local HTTP server (`port 8787`) with background caching and iCal (`.ics`) parsing exposing sanitized `today` and `month` payloads (`/agenda.json`) without embedding private calendar URLs in the TV package.
+* **`web/index.html`, `web/home.js`, `web/home.css`, `web/data.js`**: Adapted home screen card layout and asynchronous data fetching with safe fallback handling for webOS WebKit.
+* **`webos/install.py`**: Streamlined packaging and direct deployment workflow to an LG webOS TV over Developer Mode.
+
+## Local Setup
+
+1. Set your private Google Calendar `.ics` URL via environment variable (never commit secret URLs) and start the bridge:
+   - `$env:AGENDA_ICS_URLS="https://calendar.google.com/calendar/ical/<CALENDAR_ID>/private-<SECRET_TOKEN>/basic.ics"`
+   - `py -3 tools/agenda_bridge.py`
+2. Deploy to LG webOS TV (Developer Mode enabled):
+   - `py -3 webos/install.py <TV_IP_ADDRESS> --show`
+
+## Roadmap (Next Iterations)
+
+* [ ] **Extended iCal Parsing & Multi-Feed Support:** Support multiple `.ics` feeds and secondary event types/transparencies (all-day holidays and secondary calendar blocks).
+* [ ] **Configurable Home Slots:** Allow users to swap card slots between `agenda`, `weather`, `quotes`, and `spotify` (via local bridge, zero hardcoded secrets).
+* [ ] **Enriched Stand-Up Screen:** Display weather, upcoming agenda items, and active secondary widget data using cached state to avoid redundant XHR traffic on webOS.
+
+---
+
 <div align="center">
 
 <img src="docs/assets/icon-512.png" width="96" alt="">
